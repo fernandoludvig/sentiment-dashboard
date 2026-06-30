@@ -1,0 +1,9 @@
+# Fase 1 — coleta de dados do Reddit via endpoint JSON público (sem OAuth)
+requests==2.32.3
+python-dotenv==1.0.1
+
+# PRAW foi removido: o reCAPTCHA do formulário "create app" do Reddit travava
+# a criação de credenciais. Usamos o endpoint público /r/{sub}/new.json no lugar.
+
+# As dependências das próximas fases (openai, fastapi, sqlalchemy, etc.)
+# serão adicionadas conforme avançarmos, fase por fase.
