@@ -1,9 +1,10 @@
-# Fase 1 — coleta de dados do Reddit via endpoint JSON público (sem OAuth)
+# Fase 1 — coleta de dados (Hacker News via API pública do Algolia, sem OAuth)
 requests==2.32.3
 python-dotenv==1.0.1
 
-# PRAW foi removido: o reCAPTCHA do formulário "create app" do Reddit travava
-# a criação de credenciais. Usamos o endpoint público /r/{sub}/new.json no lugar.
+# Fase 2 — análise de sentimento + persistência
+openai==2.44.0
+psycopg2-binary==2.9.10   # driver Postgres (deploy); local usa sqlite3 (stdlib)
 
-# As dependências das próximas fases (openai, fastapi, sqlalchemy, etc.)
+# As dependências das próximas fases (fastapi, uvicorn, etc.)
 # serão adicionadas conforme avançarmos, fase por fase.
