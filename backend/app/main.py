@@ -111,10 +111,15 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Sentiment Dashboard API", version="0.3.0", lifespan=lifespan)
 
-# CORS liberado para o frontend Next.js (Fase 4) consumir a API.
+# CORS: em produção restringe ao FRONTEND_URL (Vercel) + localhost; em dev,
+# sem FRONTEND_URL definido, libera geral para facilitar.
+_frontend_url = get_settings().frontend_url
+_allowed_origins = (
+    [_frontend_url, "http://localhost:3000"] if _frontend_url else ["*"]
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

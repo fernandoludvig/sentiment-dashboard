@@ -27,6 +27,8 @@ class Settings:
     database_url: str
     # Alerta (Fase 5)
     sentiment_threshold: float
+    # Deploy (Fase 6): URL do frontend em produção (Vercel), para o CORS.
+    frontend_url: str
 
 
 def get_settings() -> Settings:
@@ -39,4 +41,5 @@ def get_settings() -> Settings:
         # uma URL Postgres (ex.: postgresql://user:pass@host:5432/dbname).
         database_url=os.getenv("DATABASE_URL", "sqlite:///sentiment.db").strip(),
         sentiment_threshold=float(os.getenv("SENTIMENT_THRESHOLD", "-0.3")),
+        frontend_url=os.getenv("FRONTEND_URL", "").strip(),
     )
