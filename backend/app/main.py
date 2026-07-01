@@ -62,16 +62,33 @@ manager = ConnectionManager()
 async def polling_loop() -> None:
     settings = get_settings()
     interval = settings.poll_interval_seconds
+    threshold = settings.sentiment_threshold
+
+    # Estado do alerta entre ciclos: só disparamos no cruzamento normal → alerta.
+    alert_active = False
 
     while True:
         try:
             # process_batch é bloqueante (requests + OpenAI + SQLite) → thread.
             result = await asyncio.to_thread(process_batch)
             if result.new_posts:
+                below = result.recent_avg < threshold
+                # Dispara o alerta apenas na transição de normal para abaixo do limite.
+                fire_alert = below and not alert_active
+                alert_active = below
+
                 await manager.broadcast(
-                    {"type": "new_posts", "posts": result.new_posts}
+                    {
+                        "type": "new_posts",
+                        "posts": result.new_posts,
+                        "recent_avg": round(result.recent_avg, 4),
+                        "alert": fire_alert,
+                    }
                 )
-                print(f"[polling] {len(result.new_posts)} posts novos → broadcast")
+                print(
+                    f"[polling] {len(result.new_posts)} novos · recent_avg="
+                    f"{result.recent_avg:.3f} · alert={fire_alert}"
+                )
         except Exception as exc:  # nunca deixa o loop morrer por um erro pontual
             print(f"[polling] erro ignorado: {exc}")
 
@@ -132,12 +149,17 @@ def get_stats() -> dict:
 # WebSocket
 # ─────────────────────────────────────────────────────────────────────
 def _snapshot() -> dict:
-    """Estado atual (posts recentes + stats) enviado ao conectar."""
+    """Estado atual (posts recentes + stats + estado do alerta) enviado ao conectar."""
+    threshold = get_settings().sentiment_threshold
     with Database() as db:
+        recent_avg = db.recent_avg(20)
         return {
             "type": "snapshot",
             "posts": db.get_posts(limit=50, offset=0),
             "stats": db.get_stats(),
+            "threshold": threshold,
+            "recent_avg": round(recent_avg, 4),
+            "alert_active": recent_avg < threshold,
         }
 
 

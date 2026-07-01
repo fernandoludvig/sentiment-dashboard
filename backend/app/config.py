@@ -25,6 +25,8 @@ class Settings:
     # IA + banco (Fase 2)
     openai_api_key: str
     database_url: str
+    # Alerta (Fase 5)
+    sentiment_threshold: float
 
 
 def get_settings() -> Settings:
@@ -36,4 +38,5 @@ def get_settings() -> Settings:
         # Default: SQLite local (arquivo na pasta backend/). No deploy, troque por
         # uma URL Postgres (ex.: postgresql://user:pass@host:5432/dbname).
         database_url=os.getenv("DATABASE_URL", "sqlite:///sentiment.db").strip(),
+        sentiment_threshold=float(os.getenv("SENTIMENT_THRESHOLD", "-0.3")),
     )

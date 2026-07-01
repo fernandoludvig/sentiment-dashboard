@@ -25,6 +25,7 @@ class BatchResult:
     skipped: int            # quantas falharam na classificação (puladas)
     new_posts: list[dict]   # posts novos, já classificados e salvos
     total_in_db: int        # total de posts no banco após este lote
+    recent_avg: float       # média do sentimento dos 20 posts mais recentes
 
 
 def process_batch() -> BatchResult:
@@ -70,4 +71,5 @@ def process_batch() -> BatchResult:
             skipped=skipped,
             new_posts=new_posts,
             total_in_db=db.count_posts(),
+            recent_avg=db.recent_avg(20),
         )

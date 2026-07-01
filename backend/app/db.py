@@ -154,6 +154,19 @@ class Database:
         cur.close()
         return [dict(zip(_COLUMNS, row)) for row in rows]
 
+    def recent_avg(self, n: int = 20) -> float:
+        """Média do sentiment_score dos `n` posts mais recentes (0.0 se vazio)."""
+        cur = self.conn.cursor()
+        cur.execute(
+            f"SELECT AVG(s) FROM ("
+            f"SELECT sentiment_score AS s FROM posts "
+            f"ORDER BY created_utc DESC LIMIT {self.placeholder}) t",
+            [n],
+        )
+        val = cur.fetchone()[0]
+        cur.close()
+        return float(val) if val is not None else 0.0
+
     def get_stats(self) -> dict:
         """Total, média do sentiment_score e contagem por categoria."""
         cur = self.conn.cursor()

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import AlertToast from "@/app/components/AlertToast";
 import LiveIndicator from "@/app/components/LiveIndicator";
 import PostList from "@/app/components/PostList";
 import SentimentChart, { type ChartPoint } from "@/app/components/SentimentChart";
@@ -38,15 +39,27 @@ export default function Home() {
   const [connected, setConnected] = useState(false);
   const [processed, setProcessed] = useState(0);
   const [newIds, setNewIds] = useState<Set<string>>(new Set());
+  const [showAlert, setShowAlert] = useState(false);
+  const [recentAvg, setRecentAvg] = useState<number | null>(null);
+  const [threshold, setThreshold] = useState<number | null>(null);
 
   // Média corrente calculada incrementalmente (soma/contagem).
   const sumRef = useRef(0);
   const countRef = useRef(0);
+  // Timer do toast de alerta (para não sobrepor / spammar).
+  const alertTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     let closedByUs = false;
     let ws: WebSocket | null = null;
     let reconnect: ReturnType<typeof setTimeout> | null = null;
+
+    // Mostra o toast de alerta por 5s; um novo disparo reinicia a contagem.
+    function triggerAlert() {
+      setShowAlert(true);
+      if (alertTimer.current) clearTimeout(alertTimer.current);
+      alertTimer.current = setTimeout(() => setShowAlert(false), 5000);
+    }
 
     function connect() {
       ws = new WebSocket(WS_URL);
@@ -69,6 +82,9 @@ export default function Home() {
           sumRef.current = msg.stats.avg_sentiment_score * msg.stats.total;
           countRef.current = msg.stats.total;
           setPoints([{ t: nowLabel(), v: round(msg.stats.avg_sentiment_score) }]);
+          setThreshold(msg.threshold);
+          setRecentAvg(msg.recent_avg);
+          if (msg.alert_active) triggerAlert();
           return;
         }
 
@@ -101,6 +117,10 @@ export default function Home() {
             };
           });
 
+          // Estado do alerta vindo do backend.
+          setRecentAvg(msg.recent_avg);
+          if (msg.alert) triggerAlert();
+
           // Destaque temporário dos posts recém-chegados.
           const ids = new Set(msg.posts.map((p) => p.id));
           setNewIds(ids);
@@ -124,6 +144,8 @@ export default function Home() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
+      <AlertToast visible={showAlert} recentAvg={recentAvg} threshold={threshold} />
+
       {/* Cabeçalho */}
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>

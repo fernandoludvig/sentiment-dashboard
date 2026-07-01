@@ -21,5 +21,17 @@ export interface Stats {
 }
 
 export type WSMessage =
-  | { type: "snapshot"; posts: Post[]; stats: Stats }
-  | { type: "new_posts"; posts: Post[] };
+  | {
+      type: "snapshot";
+      posts: Post[];
+      stats: Stats;
+      threshold: number;
+      recent_avg: number;
+      alert_active: boolean;
+    }
+  | {
+      type: "new_posts";
+      posts: Post[];
+      recent_avg: number;
+      alert: boolean;
+    };
