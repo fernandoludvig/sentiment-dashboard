@@ -139,3 +139,35 @@ class Database:
         n = cur.fetchone()[0]
         cur.close()
         return int(n)
+
+    # ── leitura (API REST — Fase 3) ──────────────────────────────────
+    def get_posts(self, limit: int = 50, offset: int = 0) -> list[dict]:
+        """Retorna posts mais recentes primeiro, com paginação simples."""
+        cols = ",".join(_COLUMNS)
+        cur = self.conn.cursor()
+        cur.execute(
+            f"SELECT {cols} FROM posts ORDER BY created_utc DESC "
+            f"LIMIT {self.placeholder} OFFSET {self.placeholder}",
+            [limit, offset],
+        )
+        rows = cur.fetchall()
+        cur.close()
+        return [dict(zip(_COLUMNS, row)) for row in rows]
+
+    def get_stats(self) -> dict:
+        """Total, média do sentiment_score e contagem por categoria."""
+        cur = self.conn.cursor()
+        cur.execute("SELECT COUNT(*), AVG(sentiment_score) FROM posts")
+        total, avg = cur.fetchone()
+        cur.execute("SELECT sentiment, COUNT(*) FROM posts GROUP BY sentiment")
+        by = {row[0]: int(row[1]) for row in cur.fetchall()}
+        cur.close()
+        return {
+            "total": int(total or 0),
+            "avg_sentiment_score": round(float(avg), 4) if avg is not None else 0.0,
+            "by_sentiment": {
+                "positivo": by.get("positivo", 0),
+                "neutro": by.get("neutro", 0),
+                "negativo": by.get("negativo", 0),
+            },
+        }

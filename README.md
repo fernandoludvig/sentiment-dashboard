@@ -36,8 +36,8 @@ Hacker News API (Algolia, polling 30-60s)
 ## Roadmap (fases)
 
 - [x] **Fase 1** — Setup do projeto + coleta do Hacker News (script de console)
-- [ ] **Fase 2** — Pipeline de análise de sentimento + persistência no Postgres
-- [ ] **Fase 3** — Backend FastAPI + WebSocket + loop de polling
+- [x] **Fase 2** — Pipeline de análise de sentimento + persistência (SQLite/Postgres)
+- [x] **Fase 3** — Backend FastAPI + WebSocket + loop de polling
 - [ ] **Fase 4** — Dashboard Next.js (gráficos + lista ao vivo)
 - [ ] **Fase 5** — Sistema de alerta (threshold configurável)
 - [ ] **Fase 6** — Deploy (Vercel + Render + Supabase/Neon)
@@ -70,8 +70,39 @@ cp .env.example .env
 #   O .env só guarda config (filtro de busca, limite, intervalo) — NÃO precisa
 #   de credenciais. Funciona com os valores padrão mesmo sem editar.
 
-# 4. Rodar o coletor
+# 4. Rodar o coletor único (Fase 1)
 python -m app.fetch_posts
+
+# 5. Processar 1 lote: coletar + classificar + salvar (Fase 2)
+#    Requer OPENAI_API_KEY no .env
+python -m app.process_posts
+
+# 6. Subir a API com polling em background + WebSocket (Fase 3)
+uvicorn app.main:app --reload
+```
+
+## API (Fase 3)
+
+Com `uvicorn app.main:app --reload` no ar (porta 8000):
+
+| Método | Rota      | Descrição                                                     |
+|--------|-----------|--------------------------------------------------------------|
+| GET    | `/`       | health check                                                 |
+| GET    | `/posts`  | histórico paginado (`?limit=50&offset=0`)                    |
+| GET    | `/stats`  | total, média de `sentiment_score` e contagem por categoria   |
+| WS     | `/ws`     | snapshot inicial + broadcast de posts novos em tempo real    |
+
+Um **loop em background** roda o pipeline a cada `POLL_INTERVAL_SECONDS`: coleta
+stories novas do HN, classifica o sentimento, salva no banco e faz **broadcast**
+via WebSocket para todos os clientes conectados.
+
+Formato das mensagens do WebSocket:
+
+```jsonc
+// ao conectar:
+{ "type": "snapshot",  "posts": [ ...50 mais recentes... ], "stats": { ... } }
+// quando chegam posts novos:
+{ "type": "new_posts", "posts": [ ...só os novos, já classificados... ] }
 ```
 
 ## Coleta do Hacker News (sem credenciais)
