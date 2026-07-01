@@ -46,7 +46,7 @@ const options: ChartOptions<"line"> = {
   plugins: {
     tooltip: {
       callbacks: {
-        label: (ctx) => ` sentimento médio: ${Number(ctx.parsed.y).toFixed(3)}`,
+        label: (ctx) => ` average sentiment: ${Number(ctx.parsed.y).toFixed(3)}`,
       },
     },
   },
@@ -57,7 +57,7 @@ export default function SentimentChart({ points }: { points: ChartPoint[] }) {
     labels: points.map((p) => p.t),
     datasets: [
       {
-        label: "Sentimento médio",
+        label: "Average sentiment",
         data: points.map((p) => p.v),
         borderColor: "rgb(56 189 248)",
         backgroundColor: "rgba(56,189,248,0.15)",
@@ -74,7 +74,7 @@ export default function SentimentChart({ points }: { points: ChartPoint[] }) {
     <div className="h-72">
       {points.length === 0 ? (
         <div className="flex h-full items-center justify-center text-sm text-slate-500">
-          Aguardando dados…
+          Waiting for data...
         </div>
       ) : (
         <Line data={data} options={options} />

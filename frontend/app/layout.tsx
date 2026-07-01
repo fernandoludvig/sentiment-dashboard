@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Sentiment Dashboard — Hacker News",
-  description: "Análise de sentimento do Hacker News em tempo real",
+  description: "Real-time Hacker News sentiment analysis",
 };
 
 export default function RootLayout({

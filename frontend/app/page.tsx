@@ -13,7 +13,7 @@ const MAX_POSTS = 60;
 const MAX_POINTS = 120;
 
 function nowLabel(): string {
-  return new Date().toLocaleTimeString("pt-BR", { hour12: false });
+  return new Date().toLocaleTimeString("en-US", { hour12: false });
 }
 
 function round(n: number): number {
@@ -151,7 +151,7 @@ export default function Home() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Sentiment Dashboard</h1>
           <p className="text-sm text-slate-400">
-            Análise de sentimento do Hacker News em tempo real
+            Real-time Hacker News sentiment analysis
           </p>
         </div>
         <LiveIndicator connected={connected} processed={processed} />
@@ -159,19 +159,19 @@ export default function Home() {
 
       {/* Cartões de estatística */}
       <section className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard label="Total processados" value={stats?.total ?? 0} />
+        <StatCard label="Total processed" value={stats?.total ?? 0} />
         <StatCard
-          label="Sentimento médio"
+          label="Avg sentiment"
           value={avg.toFixed(3)}
           valueClass={avgColor}
         />
         <StatCard
-          label="Positivos"
+          label="Positive"
           value={stats?.by_sentiment.positivo ?? 0}
           valueClass="text-green-400"
         />
         <StatCard
-          label="Negativos"
+          label="Negative"
           value={stats?.by_sentiment.negativo ?? 0}
           valueClass="text-red-400"
         />
@@ -180,14 +180,14 @@ export default function Home() {
       {/* Gráfico */}
       <section className="mb-6 rounded-xl border border-slate-800 bg-slate-900/40 p-4">
         <h2 className="mb-3 text-sm font-semibold text-slate-300">
-          Sentimento médio ao longo do tempo
+          Average sentiment over time
         </h2>
         <SentimentChart points={points} />
       </section>
 
       {/* Lista de posts */}
       <section className="rounded-xl border border-slate-800 bg-slate-900/40 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-300">Posts recentes</h2>
+        <h2 className="mb-3 text-sm font-semibold text-slate-300">Recent posts</h2>
         <PostList posts={posts} newIds={newIds} />
       </section>
     </main>

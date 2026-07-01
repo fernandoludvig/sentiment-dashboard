@@ -8,14 +8,21 @@ const BADGE: Record<Sentiment, string> = {
   negativo: "bg-red-500/15 text-red-400 border border-red-500/30",
 };
 
+// O backend envia o sentimento em português; traduzimos só para exibição.
+const LABEL: Record<Sentiment, string> = {
+  positivo: "positive",
+  neutro: "neutral",
+  negativo: "negative",
+};
+
 function timeAgo(createdUtc: number): string {
   const secs = Math.max(0, Math.floor(Date.now() / 1000 - createdUtc));
-  if (secs < 60) return `${secs}s atrás`;
+  if (secs < 60) return `${secs}s ago`;
   const mins = Math.floor(secs / 60);
-  if (mins < 60) return `${mins}min atrás`;
+  if (mins < 60) return `${mins}min ago`;
   const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h atrás`;
-  return `${Math.floor(hrs / 24)}d atrás`;
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
 }
 
 function PostRow({ post, isNew }: { post: Post; isNew: boolean }) {
@@ -37,12 +44,12 @@ function PostRow({ post, isNew }: { post: Post; isNew: boolean }) {
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${BADGE[post.sentiment]}`}
         >
-          {post.sentiment} {post.sentiment_score >= 0 ? "+" : ""}
+          {LABEL[post.sentiment]} {post.sentiment_score >= 0 ? "+" : ""}
           {post.sentiment_score.toFixed(2)}
         </span>
       </div>
       <div className="mt-1 flex items-center gap-3 text-xs text-slate-500">
-        <span>por {post.author}</span>
+        <span>by {post.author}</span>
         <span>▲ {post.score}</span>
         <span>💬 {post.num_comments}</span>
         <span>{timeAgo(post.created_utc)}</span>
@@ -61,7 +68,7 @@ export default function PostList({
   if (posts.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-slate-500">
-        Nenhum post ainda. Assim que o backend classificar stories, elas aparecem aqui.
+        No posts yet. Stories will appear here once the backend classifies them.
       </p>
     );
   }

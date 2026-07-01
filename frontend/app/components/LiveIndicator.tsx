@@ -21,11 +21,11 @@ export default function LiveIndicator({
           />
         </span>
         <span className={connected ? "text-green-400" : "text-slate-500"}>
-          {connected ? "ao vivo" : "desconectado"}
+          {connected ? "live" : "disconnected"}
         </span>
       </span>
       <span className="text-sm text-slate-400">
-        <span className="font-semibold text-slate-100">{processed}</span> processados nesta sessão
+        <span className="font-semibold text-slate-100">{processed}</span> processed this session
       </span>
     </div>
   );

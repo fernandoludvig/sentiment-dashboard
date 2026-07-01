@@ -15,10 +15,10 @@ export default function AlertToast({
       <div className="flex items-center gap-3 rounded-lg border border-red-500/40 bg-red-950/90 px-4 py-3 text-sm text-red-100 shadow-lg backdrop-blur">
         <span className="text-lg">⚠️</span>
         <div>
-          <div className="font-semibold">Sentimento em queda</div>
+          <div className="font-semibold">Sentiment dropping</div>
           <div className="text-xs text-red-300">
-            Média recente {recentAvg !== null ? recentAvg.toFixed(3) : "—"}
-            {threshold !== null ? ` (abaixo do limite ${threshold})` : ""}
+            Recent average {recentAvg !== null ? recentAvg.toFixed(3) : "—"}
+            {threshold !== null ? ` (below threshold ${threshold})` : ""}
           </div>
         </div>
       </div>
