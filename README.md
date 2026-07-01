@@ -38,7 +38,7 @@ Hacker News API (Algolia, polling 30-60s)
 - [x] **Fase 1** — Setup do projeto + coleta do Hacker News (script de console)
 - [x] **Fase 2** — Pipeline de análise de sentimento + persistência (SQLite/Postgres)
 - [x] **Fase 3** — Backend FastAPI + WebSocket + loop de polling
-- [ ] **Fase 4** — Dashboard Next.js (gráficos + lista ao vivo)
+- [x] **Fase 4** — Dashboard Next.js (gráficos + lista ao vivo)
 - [ ] **Fase 5** — Sistema de alerta (threshold configurável)
 - [ ] **Fase 6** — Deploy (Vercel + Render + Supabase/Neon)
 
@@ -104,6 +104,32 @@ Formato das mensagens do WebSocket:
 // quando chegam posts novos:
 { "type": "new_posts", "posts": [ ...só os novos, já classificados... ] }
 ```
+
+## Frontend / Dashboard (Fase 4)
+
+Next.js 14 (App Router) + Tailwind + Chart.js. Consome o WebSocket do backend e
+mostra, ao vivo:
+
+- **Gráfico de área** (Chart.js) do sentimento médio ao longo do tempo (eixo Y de -1 a 1)
+- **Cartões** de total, sentimento médio, positivos e negativos
+- **Lista de posts** recentes com badge colorido por sentimento (🟢 positivo, ⚪ neutro, 🔴 negativo)
+- **Indicador "ao vivo"** (ponto pulsante) + contador de posts processados na sessão
+
+```bash
+cd frontend
+npm install
+npm run dev            # http://localhost:3000
+```
+
+Por padrão conecta em `ws://localhost:8000/ws`. Para apontar para outro backend,
+crie `frontend/.env.local` com:
+
+```
+NEXT_PUBLIC_WS_URL=ws://seu-backend:8000/ws
+```
+
+> Rode o backend (`uvicorn app.main:app --reload`) **antes** do frontend para o
+> dashboard já receber o snapshot inicial ao conectar.
 
 ## Coleta do Hacker News (sem credenciais)
 
